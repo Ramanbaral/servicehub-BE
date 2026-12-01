@@ -10,6 +10,8 @@ from app.core.database import Base
 
 # IMPORTANT: Import ALL your models here so Alembic can see them
 from app.models.user import User
+from app.models.service import Service
+from app.models.booking import Booking
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

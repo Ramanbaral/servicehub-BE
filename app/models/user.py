@@ -9,6 +9,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.enums import UserRole
 from ..core.database import Base
 
+if TYPE_CHECKING:
+    from app.models.booking import Booking
+    from app.models.service import Service
+
 
 class User(Base):
     __tablename__ = "users"
@@ -37,6 +41,17 @@ class User(Base):
         nullable=False,
         default=UserRole.CUSTOMER,
         server_default=text("'CUSTOMER'"),
+    )
+    # Relationships
+    created_services: Mapped[list[Service]] = relationship(
+        "Service",
+        back_populates="creator",
+        foreign_keys="Service.created_by",
+    )
+    bookings: Mapped[list[Booking]] = relationship(
+        "Booking",
+        back_populates="customer",
+        foreign_keys="Booking.customer_id",
     )
 
     def __repr__(self) -> str:
