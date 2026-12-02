@@ -1,19 +1,18 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date, time
+from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import (
     CheckConstraint,
-    Date,
+    DateTime,
     Enum,
     ForeignKey,
     Index,
     Numeric,
     Text,
-    Time,
     Uuid,
     text,
 )
@@ -34,8 +33,15 @@ class Booking(Base):
         CheckConstraint(
             "total_price >= 0", name="ck_bookings_total_price_non_negative"
         ),
+        CheckConstraint(
+            "notes IS NULL OR char_length(notes) <= 1000",
+            name="ck_bookings_notes_max_length",
+        ),
         Index("ix_bookings_customer_created", "customer_id", "created_at"),
-        Index("ix_bookings_status_date", "status", "booking_date"),
+        Index("ix_bookings_customer_scheduled", "customer_id", "scheduled_at"),
+        Index("ix_bookings_status_scheduled", "status", "scheduled_at"),
+        Index("ix_bookings_service_id", "service_id"),
+        Index("ix_bookings_scheduled_at", "scheduled_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -53,12 +59,8 @@ class Booking(Base):
         ForeignKey("services.id", ondelete="RESTRICT"),
         nullable=False,
     )
-    booking_date: Mapped[date] = mapped_column(
-        Date,
-        nullable=False,
-    )
-    booking_time: Mapped[time] = mapped_column(
-        Time,
+    scheduled_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
         nullable=False,
     )
     status: Mapped[BookingStatus] = mapped_column(

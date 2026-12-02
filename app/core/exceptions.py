@@ -93,6 +93,59 @@ class ServiceInUseError(AppException):
         )
 
 
+class BookingNotFoundError(AppException):
+    """Raised when a requested booking does not exist."""
+
+    def __init__(self, message: str = "Booking not found") -> None:
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_404_NOT_FOUND,
+            error_code="booking_not_found",
+        )
+
+
+class ServiceUnavailableError(AppException):
+    """Raised when attempting to book an inactive or unavailable service."""
+
+    def __init__(
+        self,
+        message: str = "Selected service is currently unavailable for booking",
+    ) -> None:
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_400_BAD_REQUEST,
+            error_code="service_unavailable",
+        )
+
+
+class InvalidBookingTransitionError(AppException):
+    """Raised when a booking status transition violates the state machine."""
+
+    def __init__(
+        self,
+        message: str = "Invalid booking status transition",
+    ) -> None:
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_409_CONFLICT,
+            error_code="invalid_booking_transition",
+        )
+
+
+class BookingAccessDeniedError(AppException):
+    """Raised when a customer attempts to access or modify another user's booking."""
+
+    def __init__(
+        self,
+        message: str = "You do not have permission to access this booking",
+    ) -> None:
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_403_FORBIDDEN,
+            error_code="booking_access_denied",
+        )
+
+
 async def app_exception_handler(
     _request: Request, exc: AppException
 ) -> JSONResponse:
