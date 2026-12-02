@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Enum, String, Uuid, text
+from sqlalchemy import Boolean, Enum, String, Uuid, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.enums import UserRole
@@ -42,6 +42,7 @@ class User(Base):
         default=UserRole.CUSTOMER,
         server_default=text("'CUSTOMER'"),
     )
+    
     # Relationships
     created_services: Mapped[list[Service]] = relationship(
         "Service",
