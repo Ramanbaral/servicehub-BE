@@ -1,5 +1,7 @@
 # ServiceHub Backend
 
+Docs: [https://servicehub-be-6bjr.onrender.com/docs](https://servicehub-be-6bjr.onrender.com/docs)
+
 Async REST API for **ServiceHub** — a service marketplace and booking platform built with **FastAPI**, **PostgreSQL**, **SQLAlchemy 2.x (`asyncpg`)**, and **Alembic**.
 
 ---
