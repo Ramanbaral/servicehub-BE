@@ -161,6 +161,37 @@ Once running:
 
 ---
 
+## Running with Docker
+
+Build the backend image from `backend/`:
+
+```bash
+docker build -t servicehub-backend .
+```
+
+Run the container while passing your `.env` file (which provides `database_url`, `SECRET_KEY`, and app settings):
+
+```bash
+docker run --name servicehub-backend --env-file .env -p 8000:8000 servicehub-backend
+```
+
+> **Note:** If your PostgreSQL database is running on the host machine, use `host.docker.internal` instead of `localhost` in `database_url` (or pass `-e database_url=postgresql+asyncpg://postgres:postgres@host.docker.internal:5432/servicehub`).
+
+On startup, `scripts/docker-entrypoint.sh` automatically runs:
+
+1. `alembic upgrade head` (controlled by `RUN_MIGRATIONS=true`)
+2. `python scripts/seed_admin.py` and `python scripts/seed_services.py` (controlled by `RUN_SEED=true`)
+3. `uvicorn app.main:app --host 0.0.0.0 --port 8000`
+
+You can also run the seed scripts manually inside a running container:
+
+```bash
+docker exec servicehub-backend python scripts/seed_admin.py
+docker exec servicehub-backend python scripts/seed_services.py
+```
+
+---
+
 ## API Endpoints (`/api/v1`)
 
 Authentication uses an `HttpOnly` JWT cookie (`access_token` by default) issued on login.
