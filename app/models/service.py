@@ -13,12 +13,13 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
     Uuid,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from ..core.database import Base
 
+from app.core.database import Base
 
 if TYPE_CHECKING:
     from app.models.booking import Booking
@@ -28,13 +29,21 @@ if TYPE_CHECKING:
 class Service(Base):
     __tablename__ = "services"
     __table_args__ = (
+        UniqueConstraint("name", name="uq_services_name"),
+        CheckConstraint(
+            "char_length(trim(name)) >= 2",
+            name="ck_services_name_min_length",
+        ),
         CheckConstraint("price >= 0", name="ck_services_price_non_negative"),
         CheckConstraint("duration_minutes > 0", name="ck_services_duration_positive"),
         Index(
+            "ix_services_active_available_category",
             "is_active",
             "is_available",
             "category",
         ),
+        Index("ix_services_price", "price"),
+        Index("ix_services_created_at", "created_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -48,7 +57,7 @@ class Service(Base):
         nullable=False,
     )
     name: Mapped[str] = mapped_column(
-        String(150),
+        String(120),
         nullable=False,
     )
     description: Mapped[str] = mapped_column(

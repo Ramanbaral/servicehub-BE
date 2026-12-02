@@ -1,12 +1,12 @@
 import logging
 
-from fastapi import APIRouter, FastAPI, Request
+from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 
 from .core.config import settings
-from .core.exceptions import AppException
+from .core.exceptions import register_exception_handlers
 from .routers.auth import router as auth_router
+from .routers.services import router as services_router
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -36,14 +36,7 @@ app.add_middleware(
 )
 
 
-@app.exception_handler(AppException)
-async def app_exception_handler(
-    _request: Request, exc: AppException
-) -> JSONResponse:
-    return JSONResponse(
-        status_code=exc.status_code,
-        content={"detail": exc.message},
-    )
+register_exception_handlers(app)
 
 
 api_router = APIRouter()
@@ -60,4 +53,5 @@ async def health():
 
 
 api_router.include_router(auth_router)
+api_router.include_router(services_router)
 app.include_router(router=api_router, prefix="/api/v1")
